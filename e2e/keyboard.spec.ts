@@ -13,3 +13,28 @@ test('с клавиатуры позиции доступны одной ост�
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Подбор, 9 из 10' })).toBeFocused();
 });
+
+test('переключение состояний с клавиатуры не прокручивает страницу', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 813 });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Подбор, 9 из 10' }).evaluate((button) => button.focus({ preventScroll: true }));
+  for (const title of [/Нужен ваш ответ/, /Предложение готово/]) {
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
+  }
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
+
+test('панель проверяющего не закрывает кнопку в таблице, на которую пришёл фокус', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 813 });
+  await page.goto('./?state=offer');
+  await page.getByRole('toolbar', { name: 'Перейти к позиции' }).getByRole('button').first().focus();
+  await page.keyboard.press('Tab');
+  const accept = page.locator('#item-10').getByRole('button', { name: 'Принять замену' });
+  await expect(accept).toBeFocused();
+  const panel = page.getByRole('complementary', { name: 'Панель проверяющего' });
+  const panelTop = await panel.evaluate((element) => element.getBoundingClientRect().top);
+  await expect.poll(() => accept.evaluate((element) => element.getBoundingClientRect().bottom)).toBeLessThanOrEqual(panelTop);
+});
