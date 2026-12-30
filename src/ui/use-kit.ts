@@ -9,6 +9,13 @@ type Element = 'host' | 'canvas' | 'tag' | 'tip';
 type Refs = { [Name in Element]: RefObject<MountOptions[Name] | null> };
 type Options = Omit<MountOptions, Element | 'settled' | 'calm'>;
 
+/** Сцену рисует видеокарта. Если браузер готов рисовать её только процессором, страница бы тормозила: лучше снимок. */
+function hasFastWebGL(): boolean {
+  const context = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+  context?.getExtension('WEBGL_lose_context')?.loseContext();
+  return context !== null;
+}
+
 /** Загружает three.js отдельно, после текста и счёта. null, пока сцены нет или если она не запустилась. */
 export function useKit(refs: Refs, options: Options): MountedKit | null {
   const [kit, setKit] = useState<MountedKit | null>(null);
@@ -23,6 +30,7 @@ export function useKit(refs: Refs, options: Options): MountedKit | null {
   });
 
   useEffect(() => {
+    if (!hasFastWebGL()) return undefined;
     const abort = new AbortController();
     let mounted: MountedKit | null = null;
     mount(performance.now(), abort.signal)
@@ -31,7 +39,7 @@ export function useKit(refs: Refs, options: Options): MountedKit | null {
         setKit(created);
       })
       .catch(() => {
-        // Нет WebGL или не загрузился файл сцены: остаётся снимок того же комплекта.
+        // Файл сцены не загрузился или она не запустилась: остаётся снимок того же комплекта.
       });
     return () => {
       abort.abort();

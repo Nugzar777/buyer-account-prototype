@@ -14,7 +14,6 @@ for (const state of STATES) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`./?state=${state}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await expect(page.locator('[data-live="true"]')).toBeVisible({ timeout: 30_000 });
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({ path: `test-results/screens/${state.replace('&paid=1', '-paid')}-${width}.png`, fullPage: true });
 

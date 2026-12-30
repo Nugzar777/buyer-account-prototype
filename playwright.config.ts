@@ -11,8 +11,14 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: { baseURL: published ?? local, locale: 'ru-RU', trace: 'retain-on-failure' },
   projects: [
-    // На сервере проверок нет видеокарты, WebGL рисует процессор.
-    { name: 'chromium', use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--enable-unsafe-swiftshader'] } } },
+    { name: 'chromium', use: devices['Desktop Chrome'], testIgnore: 'scene.spec.ts' },
+    // На сервере проверок нет видеокарты: сцену рисует процессор, поэтому медленно и по одной странице.
+    {
+      name: 'scene',
+      use: { ...devices['Desktop Chrome'], launchOptions: { args: ['--enable-unsafe-swiftshader'] } },
+      testMatch: 'scene.spec.ts',
+      timeout: 180_000,
+    },
     { name: 'webkit', use: devices['Desktop Safari'], testMatch: 'journey.spec.ts' },
     { name: 'iphone', use: devices['iPhone 15'], testMatch: 'journey.spec.ts' },
   ],
