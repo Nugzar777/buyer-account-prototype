@@ -16,12 +16,6 @@ for (const state of STATES) {
       await page.goto(`./?state=${state}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({
-        path: `test-results/screens/${state.replace('&paid=1', '-paid')}-${width}.png`,
-        fullPage: true,
-        // На длинном снимке закреплённая панель закрыла бы середину страницы.
-        style: 'aside { position: static !important; }',
-      });
 
       const sideways = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -29,6 +23,15 @@ for (const state of STATES) {
       expect.soft(sideways, 'страница прокручивается вбок').toBeLessThanOrEqual(0);
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect.soft(violations.map((found) => `${found.id}: ${found.nodes[0]?.target.join(' ') ?? ''}`)).toEqual([]);
+
+      // На длинном снимке закреплённая панель закрыла бы середину страницы.
+      await page.locator('aside').evaluateAll((panels) => {
+        for (const panel of panels) panel.style.setProperty('position', 'static', 'important');
+      });
+      await page.screenshot({
+        path: `test-results/screens/${state.replace('&paid=1', '-paid')}-${width}.png`,
+        fullPage: true,
+      });
       expect.soft(errors).toEqual([]);
     });
   }
