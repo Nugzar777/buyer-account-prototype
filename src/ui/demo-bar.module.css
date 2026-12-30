@@ -80,6 +80,21 @@
 }
 
 @media (min-width: 1160px) {
+  .bar {
+    column-gap: var(--space-2);
+  }
+
+  /* Подписи в две строки, чтобы панель на обычном ноутбуке оставалась в один ряд. */
+  .bar b,
+  .bar p {
+    max-width: 104px;
+    line-height: 1.2;
+  }
+
+  .bar p {
+    max-width: 146px;
+  }
+
   .bar select {
     display: none;
   }
@@ -94,7 +109,7 @@
 
   .bar button {
     min-height: 34px;
-    padding: 0 11px;
+    padding: 0 8px;
     border: 0;
     border-radius: 7px;
     background: none;

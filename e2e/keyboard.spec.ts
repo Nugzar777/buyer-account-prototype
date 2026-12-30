@@ -38,3 +38,15 @@ test('панель проверяющего не закрывает кнопку
   const panelTop = await panel.evaluate((element) => element.getBoundingClientRect().top);
   await expect.poll(() => accept.evaluate((element) => element.getBoundingClientRect().bottom)).toBeLessThanOrEqual(panelTop);
 });
+
+test('панель проверяющего на ноутбуке стоит в один ряд, обе согласованные версии на ней есть', async ({ page }) => {
+  // 1440 точек минус обычная полоса прокрутки: в проверках её нет.
+  await page.setViewportSize({ width: 1425, height: 900 });
+  await page.goto('./');
+  const panel = page.getByRole('complementary', { name: 'Панель проверяющего' });
+  expect(await panel.evaluate((element) => element.clientHeight)).toBeLessThan(64);
+  await page.getByRole('button', { name: 'Согласовано, 9' }).click();
+  await expect(page).toHaveURL(/state=agreed-9$/);
+  await page.getByRole('button', { name: 'Согласовано, 10' }).click();
+  await expect(page).toHaveURL(/state=agreed$/);
+});

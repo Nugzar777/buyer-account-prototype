@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest';
+import { INVOICES } from '@/data/invoices';
 import { order } from '@/data/order';
 import { REPLACEMENT } from '@/data/replacement';
 import { readDemoState, toSearch } from './address';
-import { paymentView } from './payment';
+import { billingOf } from './billing';
 import { orderTotal, stageBadge, STATUSES } from './status';
 import type { StatusId } from './status';
 
@@ -41,17 +42,39 @@ test('сумма замены посчитана на количество из 
   expect(REPLACEMENT.unitPriceKopecks * (asked?.quantity ?? 0)).toBe(REPLACEMENT.lineTotalKopecks);
 });
 
-test('оплата: до согласования счёт можно оплатить сразу, второй виден после согласия на замену, следующий шаг только у согласованного неоплаченного заказа', () => {
-  for (const id of ids.filter((status) => STATUSES[status].stage < 3)) {
-    expect(paymentView(id, false).details[0]).toContain('можно оплатить');
-    expect(paymentView(id, true).details[0]).not.toContain('можно оплатить');
-  }
-  const withSecondInvoice = ids.filter((id) => paymentView(id, false).details.length === 2);
-  expect(withSecondInvoice).toEqual(['review', 'agreed']);
-  expect(paymentView('agreed', true).label).toBe('Оплачено 9 из 10');
-  expect(paymentView('agreed-9', true).label).toBe('Оплачен');
-  expect(ids.filter((id) => paymentView(id, false).isNextStep)).toEqual(['agreed', 'agreed-9']);
-  expect(ids.filter((id) => paymentView(id, true).isNextStep)).toEqual([]);
+test('счёт: пока нет согласия на замену, он на девять, потом новый на десять, а к оплаченному отдельный на тройник', () => {
+  const shown = ids.flatMap((id) =>
+    [false, true].map((paid) => {
+      const { invoice, isPaid, addsToNine, payment } = billingOf(id, paid);
+      return [id, paid, invoice, isPaid, addsToNine ?? false, payment.label];
+    }),
+  );
+  expect(shown).toEqual([
+    ['matching', false, 'nine', false, false, 'Не оплачен'],
+    ['matching', true, 'nine', true, false, 'Оплачен'],
+    ['offer', false, 'nine', false, false, 'Не оплачен'],
+    ['offer', true, 'nine', true, false, 'Оплачен'],
+    ['review', false, 'nine', false, false, 'Не оплачен'],
+    ['review', true, 'nine', true, false, 'Оплачено частично'],
+    ['review-9', false, 'nine', false, false, 'Не оплачен'],
+    ['review-9', true, 'nine', true, false, 'Оплачен'],
+    ['agreed', false, 'ten', false, false, 'Не оплачен'],
+    ['agreed', true, 'tee', false, true, 'Оплачено частично'],
+    ['agreed-9', false, 'nine', false, false, 'Не оплачен'],
+    ['agreed-9', true, 'nine', true, false, 'Оплачен'],
+  ]);
+});
+
+test('счета согласованного заказа в сумме дают его итог', () => {
+  const { nine, ten, tee } = INVOICES;
+  expect([nine.kopecks, ten.kopecks, tee.kopecks]).toEqual([13_178_600, 13_674_600, 496_000]);
+  expect(ten.kopecks).toBe(orderTotal('accepted').kopecks);
+  expect(nine.kopecks + tee.kopecks).toBe(ten.kopecks);
+});
+
+test('оплата становится следующим шагом, только когда заказ согласован и что-то не оплачено', () => {
+  expect(ids.filter((id) => billingOf(id, false).payment.isNextStep)).toEqual(['agreed', 'agreed-9']);
+  expect(ids.filter((id) => billingOf(id, true).payment.isNextStep)).toEqual(['agreed']);
 });
 
 test('после оплаты девяти позиций их больше не просят согласовать', () => {

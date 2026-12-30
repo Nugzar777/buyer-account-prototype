@@ -27,11 +27,11 @@ interface Status {
   whenPaid: { title?: string; text: string; actions?: Status['actions'] };
 }
 
-const invoiceTotal = formatKopecks(order.totalKopecks);
-const replacementTotal = formatKopecks(REPLACEMENT.lineTotalKopecks);
+const nineTotal = formatKopecks(order.totalKopecks);
+const teeTotal = formatKopecks(REPLACEMENT.lineTotalKopecks);
 const fullTotal = formatKopecks(order.totalKopecks + REPLACEMENT.lineTotalKopecks);
 
-const secondInvoiceEta = formatEta(REPLACEMENT.shippingEta);
+const teeEta = formatEta(REPLACEMENT.shippingEta);
 
 const RECEIVED = 'Список из 10 позиций у нас';
 const CONSENT_LEFT = 'Осталось ваше согласие';
@@ -45,7 +45,7 @@ export const STATUSES: Record<StatusId, Status> = {
     stage: 1,
     lastItem: 'searching',
     title: 'Подобрали 9 из 10 позиций',
-    text: 'Ищем последнюю: тройник DN160/110, 45°. Отвечать не нужно. Счёт на 9 позиций можно оплатить уже сейчас, десятая увеличит итог и придёт отдельным счётом.',
+    text: 'Ищем последнюю: тройник DN160/110, 45°. Отвечать не нужно. Счёт на 9 позиций можно оплатить уже сейчас. Если подберём десятую, итог вырастет.',
     whenPaid: {
       text: 'Ищем последнюю: тройник DN160/110, 45°. Отвечать не нужно. Остальные 9 оплачены, готовим их к отгрузке.',
     },
@@ -56,9 +56,9 @@ export const STATUSES: Record<StatusId, Status> = {
     stage: 1,
     lastItem: 'offered',
     title: 'Нужен ваш ответ по одной позиции',
-    text: `Точного тройника DN160/110 с углом 45° нет. Есть похожий, с углом 87°: 4 шт. за ${replacementTotal}, отгрузка через ${secondInvoiceEta}.`,
+    text: `Точного тройника DN160/110 с углом 45° нет. Есть похожий, с углом 87°: 4 шт. за ${teeTotal}, отгрузка через ${teeEta}.`,
     whenPaid: {
-      text: `Остальные 9 оплачены, готовим их к отгрузке. Точного тройника DN160/110 с углом 45° нет. Есть похожий, с углом 87°: 4 шт. за ${replacementTotal}, отгрузка через ${secondInvoiceEta}.`,
+      text: `Остальные 9 оплачены, готовим их к отгрузке. Точного тройника DN160/110 с углом 45° нет. Есть похожий, с углом 87°: 4 шт. за ${teeTotal}, отгрузка через ${teeEta}.`,
     },
     warning: 'Сначала проверьте, подойдёт ли угол 87° в вашем проекте: по заявке мы этого не видим.',
     actions: [
@@ -71,12 +71,12 @@ export const STATUSES: Record<StatusId, Status> = {
     stage: 2,
     lastItem: 'accepted',
     title: 'Предложение готово, проверьте',
-    text: `Вы приняли замену, у всех 10 позиций есть цена. Итого ${fullTotal}: счёт на ${invoiceTotal} и ещё ${replacementTotal} за тройник отдельным счётом.`,
+    text: `Вы приняли замену, у всех 10 позиций есть цена. Итого ${fullTotal}: ${nineTotal} за 9 позиций и ${teeTotal} за тройник.`,
     actions: [{ label: 'Согласовать заказ', next: 'agreed' }, CHANGE_ANSWER],
     notes: [RECEIVED, 'Есть цены на все 10 позиций', CONSENT_LEFT, AFTER_CONSENT],
     whenPaid: {
       title: 'Осталось согласовать тройник',
-      text: `Счёт на 9 позиций оплачен, готовим их к отгрузке. После согласия пришлём счёт на ${replacementTotal} за тройник с углом 87°.`,
+      text: `Счёт на 9 позиций оплачен, готовим их к отгрузке. Вы приняли замену: тройник с углом 87°, 4 шт. за ${teeTotal}.`,
       actions: [{ label: 'Согласовать тройник', next: 'agreed' }, CHANGE_ANSWER],
     },
   },
@@ -97,9 +97,9 @@ export const STATUSES: Record<StatusId, Status> = {
     stage: 3,
     lastItem: 'accepted',
     title: 'Заказ согласован',
-    text: `Дальше оплатите счёт на ${invoiceTotal}: срок отгрузки считаем со дня оплаты. Счёт за тройник на ${replacementTotal} готовим отдельно.`,
+    text: `Дальше оплатите новый счёт на 10 позиций, ${fullTotal}: срок отгрузки считаем со дня оплаты.`,
     whenPaid: {
-      text: `Счёт на 9 позиций оплачен, готовим их к отгрузке. Счёт за тройник на ${replacementTotal} готовим отдельно.`,
+      text: `Счёт на 9 позиций оплачен, готовим их к отгрузке. Дальше оплатите счёт на тройник, ${teeTotal}: его срок считаем со дня этой оплаты.`,
     },
     actions: [],
     notes: [RECEIVED, 'Есть цены на все 10 позиций', 'Вы согласовали 10 позиций', FIXED],
@@ -108,7 +108,7 @@ export const STATUSES: Record<StatusId, Status> = {
     stage: 3,
     lastItem: 'declined',
     title: 'Заказ согласован',
-    text: `Дальше оплатите счёт на ${invoiceTotal}: срок отгрузки считаем со дня оплаты.`,
+    text: `Дальше оплатите счёт на ${nineTotal}: срок отгрузки считаем со дня оплаты.`,
     whenPaid: { text: 'Счёт оплачен, готовим все 9 позиций к отгрузке. Сроки в таблице.' },
     actions: [],
     notes: [RECEIVED, 'Нашли 9, одна исключена', 'Вы согласовали 9 позиций', FIXED],

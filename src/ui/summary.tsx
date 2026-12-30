@@ -5,19 +5,19 @@ import { orderTotal } from '@/request/status';
 import type { LastItem } from '@/request/status';
 import css from './summary.module.css';
 
-const invoice = formatKopecks(order.totalKopecks);
-const second = formatKopecks(REPLACEMENT.lineTotalKopecks);
+const nine = formatKopecks(order.totalKopecks);
+const tee = formatKopecks(REPLACEMENT.lineTotalKopecks);
 const preliminary = `Предварительный итог за ${order.processedCount} из ${positions(order.totalCount)}`;
 
 const TOTALS = {
   searching: {
     title: preliminary,
-    note: 'Позиция 10 ещё без цены. Если подберём её, итог вырастет, а счёт на 9 позиций не изменится.',
+    note: 'Позиция 10 ещё без цены. Если подберём её, итог вырастет.',
   },
-  offered: { title: preliminary, note: `Если примете замену, добавится ${second} отдельным счётом. Это пример для демо.` },
+  offered: { title: preliminary, note: `Если примете замену, итог вырастет на ${tee}. Замена и цена: пример для демо.` },
   accepted: {
     title: `Итог за ${positions(order.totalCount)}`,
-    note: `${invoice} по первому счёту и ${second} по второму, за замену. Второй счёт: пример для демо.`,
+    note: `${nine} за 9 позиций и ${tee} за тройник. Замена и цена: пример для демо.`,
   },
   declined: { title: `Итог за ${positions(order.processedCount)}`, note: 'Позиция 10 в заказ не входит.' },
 } as const satisfies Record<LastItem, { title: string; note: string }>;

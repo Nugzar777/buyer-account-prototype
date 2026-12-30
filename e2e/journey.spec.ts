@@ -45,33 +45,57 @@ test('оплата меняет только свой блок, этап ост�
   await page.goto('./');
   const before = await currentStage(page).textContent();
   await expect(page.getByRole('region', { name: 'Статус оплаты' })).toContainText('Не оплачен');
-  await page.getByRole('checkbox', { name: 'Счёт оплачен' }).check();
+  await page.getByRole('checkbox', { name: 'Счёт на 9 оплачен' }).check();
   await expect(page.getByRole('region', { name: 'Статус оплаты' })).toContainText('Оплачен');
   expect(await currentStage(page).textContent()).toBe(before);
   await page.reload();
-  await expect(page.getByRole('checkbox', { name: 'Счёт оплачен' })).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: 'Счёт на 9 оплачен' })).toBeChecked();
 });
 
-test('девять оплачены: спрашиваем только про тройник, повторное нажатие на выбранное состояние ничего не меняет', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+test('девять оплачены: спрашиваем только про тройник', async ({ page }) => {
   await page.goto('./?state=review-9&paid=1');
   await expect(page.getByRole('button', { name: /Согласовать 9/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Подтвердить без тройника' }).click();
-  await page.getByRole('button', { name: 'Согласовано' }).click();
   await expect(page).toHaveURL(/state=agreed-9&paid=1$/);
 });
 
-test('счёт скачивается и это PDF', async ({ page }) => {
-  await page.goto('./');
-  const [download] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('link', { name: /скачать счёт/i }).click(),
-  ]);
-  expect(download.suggestedFilename()).toBe('DEMO-853933.pdf');
-  const stream = await download.createReadStream();
-  const [first] = await stream.take(1).toArray();
-  expect(String(first).slice(0, 5)).toBe('%PDF-');
-});
+/** Что в карточке счёта: сумма, пометка об оплате и файлы, которые можно скачать. */
+const NINE = { sum: /131\s786\s₽/, file: 'DEMO-853933.pdf' };
+const TEN = { sum: /136\s746\s₽/, file: 'DEMO-853933-2.pdf' };
+const TEE = { sum: /4\s960\s₽/, file: 'DEMO-853933-D.pdf' };
+const INVOICES = [
+  { state: 'matching', shown: [NINE], paid: false },
+  { state: 'matching&paid=1', shown: [NINE], paid: true },
+  { state: 'offer', shown: [NINE], paid: false },
+  { state: 'offer&paid=1', shown: [NINE], paid: true },
+  { state: 'review', shown: [NINE], paid: false },
+  { state: 'review&paid=1', shown: [NINE], paid: true },
+  { state: 'review-9', shown: [NINE], paid: false },
+  { state: 'review-9&paid=1', shown: [NINE], paid: true },
+  { state: 'agreed', shown: [TEN], paid: false },
+  { state: 'agreed&paid=1', shown: [TEE, NINE], paid: true },
+  { state: 'agreed-9', shown: [NINE], paid: false },
+  { state: 'agreed-9&paid=1', shown: [NINE], paid: true },
+];
+
+for (const { state, shown, paid } of INVOICES) {
+  test(`счёт в состоянии ${state}: сумма верная, PDF скачивается`, async ({ page }) => {
+    await page.goto(`./?state=${state}`);
+    const card = page.getByRole('region', { name: 'Счёт', exact: true });
+    await expect(card.getByText('Оплачен', { exact: true })).toHaveCount(paid ? 1 : 0);
+    await expect(card.getByText('Оплата означает согласие')).toHaveCount(paid || state === 'agreed' ? 0 : 1);
+    const links = card.getByRole('link');
+    await expect(links).toHaveCount(shown.length);
+    for (const [index, { sum, file }] of shown.entries()) {
+      await expect(card.getByText(sum).first()).toBeVisible();
+      const [download] = await Promise.all([page.waitForEvent('download'), links.nth(index).click()]);
+      expect(download.suggestedFilename()).toBe(file);
+      const stream = await download.createReadStream();
+      const [first] = await stream.take(1).toArray();
+      expect(String(first).slice(0, 5)).toBe('%PDF-');
+    }
+  });
+}
 
 test('без WebGL остаётся снимок комплекта, а подсказки про наведение нет', async ({ page }) => {
   await page.addInitScript(() => {

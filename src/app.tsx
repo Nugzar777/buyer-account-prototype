@@ -53,7 +53,7 @@ export function App() {
         <section ref={hero} className={css['hero']} aria-label="Состояние заявки">
           <div className={css['wrap']}>
             <Lead key={replays} status={status} paid={paid} onAnswer={answer} />
-            <InvoiceCard lastItem={lastItem} />
+            <InvoiceCard status={status} paid={paid} />
             <div className={css['progress']}>
               <Stages status={status} />
               <Payment status={status} paid={paid} />

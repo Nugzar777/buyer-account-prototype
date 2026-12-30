@@ -20,7 +20,7 @@ const sumOf = (items: readonly PricedItem[]): number => items.reduce((total, ite
 const OPEN_GROUPS = {
   searching: { title: 'Ещё подбираем', note: positions(open.length) },
   offered: { title: 'Ждём ваш ответ', note: REPLACEMENT_NOTE },
-  accepted: { title: `Отгрузим через ${formatEta(REPLACEMENT.shippingEta)} второго счёта`, note: REPLACEMENT_NOTE },
+  accepted: { title: `Отгрузим через ${formatEta(REPLACEMENT.shippingEta)} тройника`, note: REPLACEMENT_NOTE },
   declined: { title: 'Не входит в заказ', note: positions(open.length) },
 } as const satisfies Record<LastItem, { title: string; note: string }>;
 
