@@ -66,6 +66,7 @@
 
 .group th {
   font-weight: 600;
+  text-wrap: balance;
 }
 
 .group td {
@@ -102,6 +103,11 @@
   font-weight: 600;
 }
 
+.matched .caption {
+  color: var(--color-soft);
+  font-size: var(--text-sm);
+}
+
 .matched small {
   display: block;
   color: var(--color-soft);
@@ -124,8 +130,13 @@
   padding-left: 5px;
 }
 
-[data-open='searching'] .price {
+/* Цены нет: одна ячейка на месте цены и суммы, чтобы пустая сумма не выглядела потерянной. */
+.goods .no-price {
+  grid-column: 3 / 5;
+  color: var(--color-soft);
+  font-size: var(--text-sm);
   text-align: right;
+  white-space: nowrap;
 }
 
 .sum {
@@ -140,8 +151,25 @@
   color: inherit;
 }
 
-.goods mark[data-look='asked'] {
+.goods mark[data-look='settled'] {
   background: var(--color-group);
+}
+
+@media (max-width: 359px) {
+  .goods tbody tr {
+    grid-template-columns: 48px auto minmax(0, 1fr) auto;
+  }
+
+  .goods .image img {
+    width: 100%;
+    height: auto;
+  }
+
+  .goods .asked,
+  .goods .matched,
+  .goods .quantity {
+    padding-left: var(--space-3);
+  }
 }
 
 @media (min-width: 960px) {
@@ -263,8 +291,8 @@
     padding-right: 12px;
   }
 
-  .goods [data-open='searching'] .price {
-    font-size: var(--text-sm);
+  .goods .no-price {
+    padding-right: 12px;
   }
 
   .goods thead .asked,

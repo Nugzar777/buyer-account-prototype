@@ -8,11 +8,14 @@ import type { StatusId } from './status';
 
 const ids = Object.keys(STATUSES) as StatusId[];
 
-test('каждый ответ покупателя двигает заявку вперёд, а из согласованной выхода нет', () => {
+test('переходы: назад можно только к ответу о замене, а из согласованной выхода нет', () => {
   const steps = ids.flatMap((id) => STATUSES[id].actions.map(({ next }) => [id, next] as const));
-  for (const [from, to] of steps) expect(STATUSES[to].stage, `${from} → ${to}`).toBeGreaterThan(STATUSES[from].stage);
+  const back = steps.filter(([from, to]) => STATUSES[to].stage <= STATUSES[from].stage);
+  expect(back).toEqual([
+    ['review', 'offer'],
+    ['review-9', 'offer'],
+  ]);
   expect(steps.filter(([from]) => from.startsWith('agreed'))).toEqual([]);
-  expect(steps.map(([, to]) => to)).toEqual(['review', 'review-9', 'agreed', 'agreed-9']);
 });
 
 test('метка этапа говорит о действии, а не об оплате', () => {
@@ -45,6 +48,8 @@ test('оплата: до согласования счёт можно оплат
   }
   const withSecondInvoice = ids.filter((id) => paymentView(id, false).details.length === 2);
   expect(withSecondInvoice).toEqual(['review', 'agreed']);
+  expect(paymentView('agreed', true).label).toBe('Оплачено 9 из 10');
+  expect(paymentView('agreed-9', true).label).toBe('Оплачен');
   expect(ids.filter((id) => paymentView(id, false).isNextStep)).toEqual(['agreed', 'agreed-9']);
   expect(ids.filter((id) => paymentView(id, true).isNextStep)).toEqual([]);
 });

@@ -12,12 +12,12 @@ const preliminary = `Предварительный итог за ${order.proces
 const TOTALS = {
   searching: {
     title: preliminary,
-    note: 'Позиция 10 ещё без цены. Если подберём её, итог вырастет, а этот счёт останется прежним.',
+    note: 'Позиция 10 ещё без цены. Если подберём её, итог вырастет, а счёт на 9 позиций не изменится.',
   },
-  offered: { title: preliminary, note: `Если примете замену, добавится ${second} отдельным счётом. Эта сумма условная.` },
+  offered: { title: preliminary, note: `Если примете замену, добавится ${second} отдельным счётом. Это пример для демо.` },
   accepted: {
     title: `Итог за ${positions(order.totalCount)}`,
-    note: `${invoice} по первому счёту и ${second} по второму, за замену. Вторая сумма условная.`,
+    note: `${invoice} по первому счёту и ${second} по второму, за замену. Второй счёт: пример для демо.`,
   },
   declined: { title: `Итог за ${positions(order.processedCount)}`, note: 'Позиция 10 в заказ не входит.' },
 } as const satisfies Record<LastItem, { title: string; note: string }>;

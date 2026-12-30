@@ -24,8 +24,11 @@ test('замена принята и согласована: итог вырос
   await expect(page).toHaveURL(/state=agreed$/);
 });
 
-test('от замены отказались: заказ на девять, сумма прежняя', async ({ page }) => {
+test('от замены отказались, передумали и отказались снова: заказ на девять, сумма прежняя', async ({ page }) => {
   await page.goto('./?state=offer');
+  await page.getByRole('button', { name: 'Продолжить без тройника' }).first().click();
+  await page.getByRole('button', { name: 'Изменить ответ по тройнику' }).click();
+  await expect(heading(page)).toHaveText(/Нужен ваш ответ/);
   await page.getByRole('button', { name: 'Продолжить без тройника' }).first().click();
   await page.getByRole('button', { name: /Согласовать 9/ }).click();
   await expect(heading(page)).toHaveText('Заказ согласован');

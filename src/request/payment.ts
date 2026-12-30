@@ -5,7 +5,7 @@ import { STAGES, STATUSES } from './status';
 import type { StatusId } from './status';
 
 interface PaymentView {
-  label: 'Не оплачен' | 'Оплачен';
+  label: 'Не оплачен' | 'Оплачен' | 'Оплачено 9 из 10';
   details: string[];
   /** Заказ согласован, и осталось только оплатить. */
   isNextStep: boolean;
@@ -18,11 +18,9 @@ const SECOND_TOTAL = formatKopecks(REPLACEMENT.lineTotalKopecks);
 export function paymentView(id: StatusId, paid: boolean): PaymentView {
   const { stage, lastItem } = STATUSES[id];
   const agreed = stage === STAGES.length - 1;
-  const waitsForLast = lastItem === 'searching' || lastItem === 'offered';
-  const canPay = waitsForLast ? 'можно оплатить, не дожидаясь десятой' : 'можно оплатить сейчас';
-  const details = [paid || agreed ? INVOICE : `${INVOICE} ${canPay}`];
-  if (lastItem === 'accepted') {
-    details.push(agreed ? `Второй, ${SECOND_TOTAL} условно: готовим` : `Позже второй, ${SECOND_TOTAL} условно`);
-  }
-  return { label: paid ? 'Оплачен' : 'Не оплачен', details, isNextStep: agreed && !paid };
+  const hasSecond = lastItem === 'accepted';
+  const details = [paid || agreed ? INVOICE : `${INVOICE} можно оплатить сейчас`];
+  if (hasSecond) details.push(`Второй, на ${SECOND_TOTAL}, ${agreed ? 'готовим' : 'пришлём позже'}`);
+  const paidLabel = hasSecond ? 'Оплачено 9 из 10' : 'Оплачен';
+  return { label: paid ? paidLabel : 'Не оплачен', details, isNextStep: agreed && !paid };
 }

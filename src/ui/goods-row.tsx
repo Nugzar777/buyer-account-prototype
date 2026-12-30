@@ -40,23 +40,26 @@ export function GoodsRow({ item, status, highlighted, onHighlight, onAnswer }: R
       </td>
       {isPriced(item) ? (
         <td className={css['matched']}>
+          <span className={css['caption']}>Подобрали: </span>
           <strong>{typeset(item.supplierName)}</strong>
         </td>
       ) : (
         <OpenMatch status={status} onAnswer={onAnswer} />
       )}
       <td className={css['quantity']}>{typeset(`${item.quantity} ${item.unit}`)}</td>
-      <td className={css['price']}>
-        {price ? (
-          <>
+      {price ? (
+        <>
+          <td className={css['price']}>
             <span className={css['times']}>× </span>
             {formatKopecks(price.unitPriceKopecks)}
-          </>
-        ) : (
-          lastItem === 'searching' && 'Цены пока нет'
-        )}
-      </td>
-      <td className={css['sum']}>{price && formatKopecks(price.lineTotalKopecks)}</td>
+          </td>
+          <td className={css['sum']}>{formatKopecks(price.lineTotalKopecks)}</td>
+        </>
+      ) : (
+        <td className={css['no-price']} colSpan={2}>
+          {lastItem === 'searching' && 'Цены пока нет'}
+        </td>
+      )}
     </tr>
   );
 }
@@ -68,16 +71,17 @@ function priceOf(item: OrderItem, status: StatusId): Pick<PricedItem, 'unitPrice
   return lastItem === 'offered' || lastItem === 'accepted' ? REPLACEMENT : null;
 }
 
-/** Угол у запроса и у замены выделены: это всё, чем они отличаются. */
+/** Угол у запроса и у замены выделены: это всё, чем они отличаются. Мятный, только пока ждём ответ. */
 function Asked({ name, replaced }: { name: string; replaced: boolean }) {
-  return replaced ? <Marked text={name} look="asked" /> : typeset(name);
+  return replaced ? <Marked text={name} look="settled" /> : typeset(name);
 }
 
-function Marked({ text, look }: { text: string; look: 'asked' | 'offered' }) {
+function Marked({ text, look }: { text: string; look: 'settled' | 'offered' }) {
   const angle = /\d+°/.exec(text)?.[0] ?? '';
   return (
     <>
-      {typeset(text.replace(angle, ''))}
+      {typeset(text.replace(angle, '').trim())}
+      {'\u00A0'}
       <mark data-look={look}>{angle}</mark>
     </>
   );
@@ -86,7 +90,7 @@ function Marked({ text, look }: { text: string; look: 'asked' | 'offered' }) {
 const OPEN_TEXTS = {
   searching: { name: 'Подбираем товар', note: 'В итог пока не входит' },
   offered: { name: <Marked text={REPLACEMENT.name} look="offered" />, note: 'Угол другой, ответ за вами' },
-  accepted: { name: <Marked text={REPLACEMENT.name} look="offered" />, note: 'Угол другой, вы согласились' },
+  accepted: { name: <Marked text={REPLACEMENT.name} look="settled" />, note: 'Угол другой, вы согласились' },
   declined: { name: 'Точного тройника нет', note: 'От замены вы отказались' },
 } as const satisfies Record<string, { name: ReactNode; note: string }>;
 
@@ -96,6 +100,7 @@ function OpenMatch({ status, onAnswer }: Pick<RowProps, 'status' | 'onAnswer'>) 
   const { name, note } = OPEN_TEXTS[lastItem];
   return (
     <td ref={cell} tabIndex={-1} className={css['matched']}>
+      {(lastItem === 'offered' || lastItem === 'accepted') && <span className={css['caption']}>Замена: </span>}
       <strong>{name}</strong>
       <small>{note}</small>
       {lastItem === 'offered' && (
