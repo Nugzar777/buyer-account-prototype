@@ -10,4 +10,4 @@ export const REPLACEMENT = {
   shippingEta: '5-7 рабочих дней после оплаты',
 } as const;
 
-export const REPLACEMENT_NOTE = 'Замена, её цена и срок условные, для показа';
+export const REPLACEMENT_NOTE = 'Замена, её цена и срок условные';
