@@ -97,6 +97,16 @@ for (const { state, shown, paid } of INVOICES) {
   });
 }
 
+test('срок тройника идёт от его собственного счёта, только если девять уже оплачены', async ({ page }) => {
+  const tee = page.getByRole('rowheader', { name: /после оплаты/ }).last();
+  for (const state of ['review', 'agreed']) {
+    await page.goto(`./?state=${state}`);
+    await expect(tee).toHaveText(/^Отгрузим через 5–.7\sрабочих дней после оплаты$/);
+    await page.goto(`./?state=${state}&paid=1`);
+    await expect(tee).toHaveText(/после оплаты тройника$/);
+  }
+});
+
 test('без WebGL остаётся снимок комплекта, а подсказки про наведение нет', async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;

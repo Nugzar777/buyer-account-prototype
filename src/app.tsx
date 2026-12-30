@@ -74,7 +74,7 @@ export function App() {
             {live && <p>Наведите на строку, и деталь поднимется в комплекте</p>}
             <GoodsStrip lastItem={lastItem} highlighted={highlighted} onHighlight={setHighlighted} onPick={goToItem} />
           </div>
-          <Goods status={status} highlighted={highlighted} onHighlight={setHighlighted} onAnswer={answer} />
+          <Goods status={status} paid={paid} highlighted={highlighted} onHighlight={setHighlighted} onAnswer={answer} />
           <Summary lastItem={lastItem} />
         </section>
       </main>

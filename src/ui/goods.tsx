@@ -20,19 +20,23 @@ const sumOf = (items: readonly PricedItem[]): number => items.reduce((total, ite
 const OPEN_GROUPS = {
   searching: { title: 'Ещё подбираем', note: positions(open.length) },
   offered: { title: 'Ждём ваш ответ', note: REPLACEMENT_NOTE },
-  accepted: { title: `Отгрузим через ${formatEta(REPLACEMENT.shippingEta)} тройника`, note: REPLACEMENT_NOTE },
+  accepted: { title: `Отгрузим через ${formatEta(REPLACEMENT.shippingEta)}`, note: REPLACEMENT_NOTE },
   declined: { title: 'Не входит в заказ', note: positions(open.length) },
 } as const satisfies Record<LastItem, { title: string; note: string }>;
 
 interface Props {
   status: StatusId;
+  paid: boolean;
   highlighted: number | null;
   onHighlight: (id: number | null) => void;
   onAnswer: (next: StatusId) => void;
 }
 
-export function Goods({ status, highlighted, onHighlight, onAnswer }: Props) {
-  const openGroup = OPEN_GROUPS[STATUSES[status].lastItem];
+export function Goods({ status, paid, highlighted, onHighlight, onAnswer }: Props) {
+  const { lastItem } = STATUSES[status];
+  const { title, note } = OPEN_GROUPS[lastItem];
+  // Если девять уже оплачены, у тройника свой счёт, и срок идёт от его оплаты.
+  const hasOwnInvoice = paid && lastItem === 'accepted';
   const row = (item: (typeof order.items)[number]): ReactNode => (
     <GoodsRow
       key={item.id}
@@ -63,7 +67,9 @@ export function Goods({ status, highlighted, onHighlight, onAnswer }: Props) {
           {items.map(row)}
         </Group>
       ))}
-      <Group {...openGroup}>{open.map(row)}</Group>
+      <Group title={hasOwnInvoice ? `${title} тройника` : title} note={note}>
+        {open.map(row)}
+      </Group>
     </table>
   );
 }
