@@ -1,0 +1,10 @@
+# В сборку попадает только нужное для неё. Всё новое исключено, пока его не разрешили здесь.
+*
+!index.html
+!nginx.conf
+!package.json
+!package-lock.json
+!public
+!src
+!tsconfig.json
+!vite.config.ts

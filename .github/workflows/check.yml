@@ -28,3 +28,42 @@ jobs:
           path: |
             test-results/
             playwright-report/
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PAGE_URL: http://127.0.0.1:8080/
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --tag kabinet .
+      - name: Запустить с урезанными правами и дождаться healthy
+        run: |
+          docker run --detach --name kabinet --publish 8080:8080 \
+            --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges kabinet
+          timeout 60 sh -c 'until [ "$(docker inspect --format "{{.State.Health.Status}}" kabinet)" = healthy ]; do sleep 1; done'
+      - name: Проверить содержимое образа и заголовки
+        run: |
+          docker image inspect kabinet --format 'Размер образа: {{.Size}} байт'
+          test "$(docker exec kabinet id -u)" != 0
+          if docker exec kabinet which node; then exit 1; fi
+          headers() { curl --fail --silent --show-error --head --compressed "$PAGE_URL$1" | tee --append /dev/stderr; }
+          has() { grep --ignore-case --quiet --extended-regexp "$1"; }
+          script=$(curl --fail --silent "$PAGE_URL" | grep --only-matching --extended-regexp 'assets/index-[^"]+\.js')
+          headers '' | has '^cache-control: no-cache'
+          headers '' | has "^content-security-policy: default-src 'self'"
+          headers "$script" | has '^cache-control: .*immutable'
+          headers "$script" | has '^content-encoding: gzip'
+          for pdf in invoice-demo DEMO-853933-2 DEMO-853933-D; do
+            headers "materials/$pdf.pdf" | has '^content-type: application/pdf'
+            curl --fail --silent "${PAGE_URL}materials/$pdf.pdf" | cmp - "public/materials/$pdf.pdf"
+          done
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' "${PAGE_URL}net-takogo")" = 404
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run e2e
+      - run: docker logs kabinet
+        if: failure()
