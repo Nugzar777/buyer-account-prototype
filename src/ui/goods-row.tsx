@@ -74,7 +74,7 @@ function priceOf(item: OrderItem, status: StatusId): Pick<PricedItem, 'unitPrice
 
 /** Срок в самой строке. В таблице он виден в заголовке группы, поэтому там нужен только у предложенной замены. */
 function Eta({ eta }: { eta: string }) {
-  return <small className={css['eta']}>{typeset(`Отгрузка через ${formatEta(eta)}`)}</small>;
+  return <small className={css['eta']}>{typeset(`Отгрузка через ${formatEta(eta).replace(' после оплаты', '')}`)}</small>;
 }
 
 /** Угол у запроса и у замены выделены: это всё, чем они отличаются. Мятный, только пока ждём ответ. */
