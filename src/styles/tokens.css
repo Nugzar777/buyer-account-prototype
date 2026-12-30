@@ -1,4 +1,4 @@
-/* Все цвета, шрифты, отступы и длительности страницы. В компонентах только var(). */
+/* Цвета интерфейса, шрифты, отступы и скругления. Цвета 3D-сцены: src/scene/materials.ts. */
 :root {
   color-scheme: light;
 
@@ -35,6 +35,8 @@
 
   --color-demo: #1b2224;
   --color-demo-raised: #2c3639;
+  --color-demo-hover: #3a4649;
+  --color-shadow: rgb(8 24 27 / 0.28);
   --color-on-demo: #e9efee;
   --color-on-demo-muted: #b9c6c5;
 

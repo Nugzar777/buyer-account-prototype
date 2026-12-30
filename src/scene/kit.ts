@@ -21,7 +21,7 @@ export interface KitItem {
   replacement?: string;
 }
 
-export interface KitOptions {
+interface KitOptions {
   canvas: HTMLCanvasElement;
   items: readonly KitItem[];
   state: OpenState;

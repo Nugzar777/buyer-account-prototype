@@ -9,7 +9,6 @@ export const FLOOR_HEIGHT = 0.17;
 const BEVEL = 0.05;
 
 export interface Tray {
-  frame: Mesh;
   floor: Mesh;
   group: Group;
 }
@@ -37,7 +36,7 @@ export function buildTray({ width, depth, cells }: TrayLayout): Tray {
   );
   floor.position.y = FLOOR_HEIGHT / 2;
   floor.receiveShadow = true;
-  return { frame, floor, group: new Group().add(frame, floor) };
+  return { floor, group: new Group().add(frame, floor) };
 }
 
 /** Невидимая плоскость вокруг поддона, на которой видна только его тень. */

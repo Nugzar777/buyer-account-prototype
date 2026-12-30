@@ -4,7 +4,7 @@ import { isPriced } from '@/data/order';
 import type { OrderItem, PricedItem } from '@/data/order';
 import { REPLACEMENT } from '@/data/replacement';
 import { formatKopecks, typeset } from '@/lib/format';
-import { statusOf } from '@/request/status';
+import { STATUSES } from '@/request/status';
 import type { StatusId } from '@/request/status';
 import { Answers } from './answers';
 import css from './goods.module.css';
@@ -19,13 +19,14 @@ interface RowProps {
 }
 
 export function GoodsRow({ item, status, highlighted, onHighlight, onAnswer }: RowProps) {
-  const { lastItem } = statusOf(status);
+  const { lastItem } = STATUSES[status];
   const price = priceOf(item, status);
   return (
     <tr
       id={`item-${item.id}`}
       data-open={isPriced(item) ? undefined : lastItem}
       data-lit={highlighted}
+      tabIndex={-1}
       onPointerEnter={() => onHighlight(item.id)}
       onPointerLeave={() => onHighlight(null)}
     >
@@ -63,7 +64,7 @@ export function GoodsRow({ item, status, highlighted, onHighlight, onAnswer }: R
 /** Цена строки. null, когда её нет: ни нуля, ни прочерка на месте числа не показываем. */
 function priceOf(item: OrderItem, status: StatusId): Pick<PricedItem, 'unitPriceKopecks' | 'lineTotalKopecks'> | null {
   if (isPriced(item)) return item;
-  const { lastItem } = statusOf(status);
+  const { lastItem } = STATUSES[status];
   return lastItem === 'offered' || lastItem === 'accepted' ? REPLACEMENT : null;
 }
 
@@ -91,7 +92,7 @@ const OPEN_TEXTS = {
 
 function OpenMatch({ status, onAnswer }: Pick<RowProps, 'status' | 'onAnswer'>) {
   const cell = useRef<HTMLTableCellElement>(null);
-  const { lastItem, actions } = statusOf(status);
+  const { lastItem, actions } = STATUSES[status];
   const { name, note } = OPEN_TEXTS[lastItem];
   return (
     <td ref={cell} tabIndex={-1} className={css['matched']}>

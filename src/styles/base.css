@@ -6,6 +6,11 @@
   box-sizing: border-box;
 }
 
+/* Закреплённые заголовок таблицы и панель проверяющего не закрывают то, к чему прокрутили. */
+html {
+  scroll-padding-block: 90px 110px;
+}
+
 body {
   margin: 0;
   background: var(--color-page);

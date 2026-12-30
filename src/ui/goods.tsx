@@ -3,7 +3,7 @@ import { isPriced, order } from '@/data/order';
 import type { PricedItem } from '@/data/order';
 import { REPLACEMENT, REPLACEMENT_NOTE } from '@/data/replacement';
 import { formatEta, formatKopecks, positions, typeset } from '@/lib/format';
-import { statusOf } from '@/request/status';
+import { STATUSES } from '@/request/status';
 import type { LastItem, StatusId } from '@/request/status';
 import css from './goods.module.css';
 import { GoodsRow } from './goods-row';
@@ -32,7 +32,7 @@ interface Props {
 }
 
 export function Goods({ status, highlighted, onHighlight, onAnswer }: Props) {
-  const openGroup = OPEN_GROUPS[statusOf(status).lastItem];
+  const openGroup = OPEN_GROUPS[STATUSES[status].lastItem];
   const row = (item: (typeof order.items)[number]): ReactNode => (
     <GoodsRow
       key={item.id}

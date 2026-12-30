@@ -4,7 +4,7 @@ import { flushSync } from 'react-dom';
 import css from './app.module.css';
 import { order } from './data/order';
 import { useDemoState } from './request/address';
-import { statusOf } from './request/status';
+import { STATUSES } from './request/status';
 import type { StatusId } from './request/status';
 import { DemoBar } from './ui/demo-bar';
 import { Goods } from './ui/goods';
@@ -16,7 +16,8 @@ import { Payment } from './ui/payment';
 import { Stages } from './ui/stages';
 import { Summary } from './ui/summary';
 
-const scrollBehavior = (): ScrollBehavior => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+const prefersCalm = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scrollBehavior = (): ScrollBehavior => (prefersCalm() ? 'auto' : 'smooth');
 
 export function App() {
   const [demo, setDemo] = useDemoState();
@@ -25,13 +26,15 @@ export function App() {
   const [replays, setReplays] = useState(0);
   const { hero, passed } = useHeroPassed();
   const { status, paid } = demo;
-  const { lastItem } = statusOf(status);
+  const { lastItem } = STATUSES[status];
 
   // Страница обновляется сразу, чтобы фокус попал уже на новый текст.
   const answer = (next: StatusId): void => flushSync(() => setDemo({ ...demo, status: next }));
   const goToItem = (id: number): void => {
+    const row = document.querySelector<HTMLElement>(`#item-${id}`);
+    row?.focus({ preventScroll: true });
+    row?.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
     setHighlighted(id);
-    document.querySelector(`#item-${id}`)?.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
   };
   const replay = (): void => {
     setReplays((count) => count + 1);
@@ -75,7 +78,7 @@ export function App() {
           <Summary lastItem={lastItem} />
         </section>
       </main>
-      <DemoBar demo={demo} canReplay={live} onChange={setDemo} onReplay={replay} />
+      <DemoBar demo={demo} canReplay={live && !prefersCalm()} onChange={setDemo} onReplay={replay} />
     </>
   );
 }
@@ -86,7 +89,7 @@ function useHeroPassed(): { hero: RefObject<HTMLElement | null>; passed: boolean
   const [passed, setPassed] = useState(false);
   useEffect(() => {
     if (!hero.current) return undefined;
-    const observer = new IntersectionObserver(([entry]) => setPassed(entry ? !entry.isIntersecting : false), {
+    const observer = new IntersectionObserver((entries) => setPassed(entries.at(-1)?.isIntersecting === false), {
       rootMargin: '-80px 0px 0px',
     });
     observer.observe(hero.current);

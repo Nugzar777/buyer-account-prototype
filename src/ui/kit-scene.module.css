@@ -11,18 +11,15 @@
   height: 100%;
 }
 
-.scene canvas {
-  touch-action: pan-y;
-}
-
 /* Снимок ждёт сцену, чтобы не мелькнуть перед ней, и появляется, если её долго нет. */
 .scene img {
   object-fit: contain;
   animation: appear 300ms 800ms both;
 }
 
+/* Не visibility: описание картинки должно остаться для программ чтения с экрана. */
 .scene[data-live='true'] img {
-  visibility: hidden;
+  clip-path: inset(50%);
 }
 
 .scene[data-live='false'] canvas {

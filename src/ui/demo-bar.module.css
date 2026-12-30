@@ -24,7 +24,9 @@
 }
 
 .bar p {
-  flex-basis: 100%;
+  /* Своя строка, но не растягивает панель. */
+  width: 0;
+  min-width: 100%;
   color: var(--color-on-demo-muted);
   font-size: 0.75rem;
   line-height: 1.3;
@@ -65,7 +67,7 @@
     margin-inline: auto;
     padding: var(--space-2) var(--space-4);
     border-radius: 14px;
-    box-shadow: 0 10px 30px rgb(8 24 27 / 0.28);
+    box-shadow: 0 10px 30px var(--color-shadow);
   }
 
   .bar b {
@@ -97,7 +99,7 @@
   }
 
   .bar button:hover {
-    background: rgb(255 255 255 / 0.1);
+    background: var(--color-demo-hover);
   }
 
   .bar button[aria-pressed='true'] {

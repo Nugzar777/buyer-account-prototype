@@ -1,7 +1,7 @@
 import { BufferGeometry, ExtrudeGeometry, Float32BufferAttribute, LatheGeometry, Shape, Vector2, Vector3 } from 'three';
 import type { Path } from 'three';
 
-export type Point = readonly [along: number, radius: number];
+type Point = readonly [along: number, radius: number];
 
 /** Подробность сетки: гладкая для товара, редкая для контура ещё не найденного. */
 export interface Detail {

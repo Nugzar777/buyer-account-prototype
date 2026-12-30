@@ -25,7 +25,7 @@ export const positions = (count: number): string => plural(count, ['позици
 
 /** Не отрывает предлоги и числа от следующего слова: «в вашем», «9 из 10 позиций», «3 м». */
 export function typeset(text: string): string {
-  return text.replaceAll(/(?<=\d) (?=\S)|(?<=(?:^|[\s«(])(?:\p{L}{1,2}|для|без)) /giu, NBSP);
+  return text.replaceAll(/(?<=\d) (?=\S)|(?<=(?:^|[\s«(])(?:\p{L}{1,2}|для|без|№)) /giu, NBSP);
 }
 
 /** «2-3 рабочих дня после оплаты» → «2–3 рабочих дня после оплаты». */

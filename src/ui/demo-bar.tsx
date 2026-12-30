@@ -48,7 +48,7 @@ export function DemoBar({ demo, canReplay, onChange, onReplay }: Props) {
       <button type="button" className={css['replay']} disabled={!canReplay} onClick={onReplay}>
         Собрать ещё раз
       </button>
-      <p>В задании есть только подбор 9 из 10, остальное смоделировано</p>
+      <p>Кроме «Подбор, 9 из 10» всё смоделировано</p>
     </aside>
   );
 }

@@ -3,13 +3,14 @@ import type { Page } from '@playwright/test';
 
 test.describe.configure({ mode: 'serial' });
 
-/** Страница отказывается от медленного WebGL. Здесь он только такой, поэтому просим браузер не жаловаться. */
+/** Без видеокарты страница показывает снимок. Здесь видеокарты нет, поэтому называем рисующий процессор иначе. */
 async function openWithScene(page: Page, address: string, size: { width: number; height: number }): Promise<void> {
   await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function getContext(this: HTMLCanvasElement, kind: string, options?: object) {
-      return original.call(this, kind, { ...options, failIfMajorPerformanceCaveat: false });
-    } as typeof original;
+    const UNMASKED_RENDERER_WEBGL = 0x92_46;
+    const original = WebGL2RenderingContext.prototype.getParameter;
+    WebGL2RenderingContext.prototype.getParameter = function getParameter(name: number) {
+      return name === UNMASKED_RENDERER_WEBGL ? 'Проверочная видеокарта' : original.call(this, name);
+    };
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize(size);
@@ -29,7 +30,7 @@ test('курсор на строке подписывает товар в ком
   if (!box) throw new Error('Сцены нет на странице');
   await canvas.click({ position: { x: box.width * 0.24, y: box.height * 0.62 } });
   await expect(page.locator('#item-8')).toBeInViewport();
-  await expect(page.locator('#item-8')).toHaveAttribute('data-lit', 'true');
+  await expect(page.locator('#item-8')).toBeFocused();
 });
 
 for (const state of ['matching', 'offer', 'agreed']) {

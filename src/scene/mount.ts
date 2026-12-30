@@ -74,8 +74,10 @@ export class MountedKit {
   }
 
   private resize(): void {
-    this.size = sizeOf(this.options.host);
-    if (this.size.width === 0 || this.size.height === 0) return;
+    const size = sizeOf(this.options.host);
+    const unchanged = size.width === this.size.width && size.height === this.size.height;
+    if (unchanged || size.width === 0 || size.height === 0) return;
+    this.size = size;
     const aspect = trayAspect(this.size);
     if (Math.abs(aspect / this.aspect - 1) <= REBUILD_AT) {
       this.kit.resize(this.size);
@@ -85,6 +87,8 @@ export class MountedKit {
     this.kit.dispose();
     this.aspect = aspect;
     this.kit = this.createKit(true);
+    this.kit.highlight(this.highlighted);
+    this.kit.resize(this.size);
   }
 
   private placeLabels(kit: Kit): void {

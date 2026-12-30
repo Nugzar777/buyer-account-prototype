@@ -5,7 +5,7 @@ import { branch, elbow, revolve, slab, socket, spigot, tube } from './shapes';
 import type { Detail } from './shapes';
 
 /** Часть товара: ось X геометрии поворачивается вдоль along и ставится в точку at. */
-export interface Part {
+interface Part {
   geometry: BufferGeometry;
   at: Vector3;
   along: Vector3;

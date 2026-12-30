@@ -28,26 +28,26 @@
   align-items: baseline;
   row-gap: 2px;
   padding: 12px;
-  transition: background-color var(--motion-quick);
+  background: var(--row-color, none);
 }
 
 .goods tbody tr + tr:not(:nth-child(2)) {
   border-top: 1px solid var(--color-hairline);
 }
 
-.goods tbody tr[data-lit='true'] {
-  background: var(--color-hover);
+/* Цвет строки задаёт состояние. На телефоне им красится вся строка, в таблице её ячейки: у строк таблицы нет скруглений. */
+.goods tbody tr:is([data-lit='true'], :focus) {
+  --row-color: var(--color-hover);
 }
 
-.goods tbody tr[data-open='searching'],
-.goods tbody tr[data-open='offered'] {
+.goods tbody tr:is([data-open='searching'], [data-open='offered']) {
+  --row-color: var(--color-now-soft);
+
   border-radius: var(--radius-control);
-  background: var(--color-now-soft);
 }
 
-.goods tbody tr[data-open='searching'][data-lit='true'],
-.goods tbody tr[data-open='offered'][data-lit='true'] {
-  background: var(--color-now-hover);
+.goods tbody tr:is([data-open='searching'], [data-open='offered']):is([data-lit='true'], :focus) {
+  --row-color: var(--color-now-hover);
 }
 
 .goods .group {
@@ -58,7 +58,10 @@
   margin: 14px 0 4px;
   padding: 9px 12px;
   border-radius: var(--radius-small);
-  background: var(--color-group);
+}
+
+.goods tbody .group {
+  --row-color: var(--color-group);
 }
 
 .group th {
@@ -163,9 +166,14 @@
   }
 
   .goods tbody tr,
-  .goods .group {
+  .goods tbody .group {
     display: table-row;
     background: none;
+  }
+
+  .goods tbody :is(td, th) {
+    background: var(--row-color, none);
+    transition: background-color var(--motion-quick);
   }
 
   .goods thead th {
@@ -178,25 +186,10 @@
   .goods tbody td {
     height: 62px;
     padding: 6px 10px;
-    transition: background-color var(--motion-quick);
   }
 
   .goods tbody tr:not(.group, :nth-child(2)) td {
     border-top: 1px solid var(--color-hairline);
-  }
-
-  .goods tbody tr[data-lit='true'] td {
-    background: var(--color-hover);
-  }
-
-  .goods tbody tr[data-open='searching'] td,
-  .goods tbody tr[data-open='offered'] td {
-    background: var(--color-now-soft);
-  }
-
-  .goods tbody tr[data-open='searching'][data-lit='true'] td,
-  .goods tbody tr[data-open='offered'][data-lit='true'] td {
-    background: var(--color-now-hover);
   }
 
   .goods tr[data-open] td:first-child {
@@ -214,16 +207,15 @@
     padding: 9px 12px;
     border-block: solid var(--color-page);
     border-width: 14px 0 4px;
-    background: var(--color-group);
   }
 
   .goods .group th {
-    border-radius: 22px 0 0 12px / 22px 0 0 12px;
+    border-radius: 8px 0 0 8px / 22px 0 0 12px;
     font-size: 1.0625rem;
   }
 
   .goods .group td {
-    border-radius: 0 22px 12px 0;
+    border-radius: 0 8px 8px 0 / 0 22px 12px 0;
     text-align: right;
   }
 
@@ -239,7 +231,7 @@
   }
 
   .goods .asked {
-    width: 32%;
+    width: 28%;
     font-size: var(--text-base);
   }
 

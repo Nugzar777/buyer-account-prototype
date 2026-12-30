@@ -21,7 +21,7 @@ test('замена принята и согласована: итог вырос
   await expect(page.getByRole('region', { name: 'Итог' })).toContainText(/136\s746\s₽/);
   await page.getByRole('button', { name: 'Согласовать заказ' }).click();
   await expect(heading(page)).toHaveText('Заказ согласован');
-  await expect(page).toHaveURL(/state=agreed/);
+  await expect(page).toHaveURL(/state=agreed$/);
 });
 
 test('от замены отказались: заказ на девять, сумма прежняя', async ({ page }) => {
@@ -30,6 +30,12 @@ test('от замены отказались: заказ на девять, су
   await page.getByRole('button', { name: /Согласовать 9/ }).click();
   await expect(heading(page)).toHaveText('Заказ согласован');
   await expect(page.getByRole('region', { name: 'Итог' })).toContainText(/131\s786\s₽/);
+});
+
+test('ответ из строки таблицы оставляет фокус в этой строке', async ({ page }) => {
+  await page.goto('./?state=offer');
+  await page.locator('#item-10').getByRole('button', { name: 'Принять замену' }).click();
+  await expect(page.locator('#item-10 :focus')).toContainText('вы согласились');
 });
 
 test('оплата меняет только свой блок, этап остаётся прежним', async ({ page }) => {

@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { order } from '@/data/order';
 import { REPLACEMENT_NOTE } from '@/data/replacement';
 import { typeset } from '@/lib/format';
-import { statusOf } from '@/request/status';
+import { STATUSES } from '@/request/status';
 import type { LastItem, StatusId } from '@/request/status';
 import { Answers } from './answers';
 import css from './lead.module.css';
@@ -16,7 +16,7 @@ interface Props {
 /** Главное для покупателя: что с заявкой, что от него нужно и что дальше. */
 export function Lead({ status, paid, onAnswer }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const { title, text, warning, actions, lastItem } = statusOf(status);
+  const { title, text, warning, actions, lastItem } = STATUSES[status];
   const showsReplacement = lastItem === 'offered' || lastItem === 'accepted';
   return (
     <div className={css['lead']}>

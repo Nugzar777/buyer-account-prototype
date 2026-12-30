@@ -1,7 +1,8 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const STATES = ['matching', 'offer', 'review', 'review-9', 'agreed', 'agreed-9', 'matching&paid=1', 'agreed&paid=1'];
+const STATUSES = ['matching', 'offer', 'review', 'review-9', 'agreed', 'agreed-9'];
+const STATES = STATUSES.flatMap((status) => [status, `${status}&paid=1`]);
 const WIDTHS = [320, 390, 768, 1024, 1440, 1920];
 
 for (const state of STATES) {
@@ -15,7 +16,12 @@ for (const state of STATES) {
       await page.goto(`./?state=${state}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      await page.screenshot({ path: `test-results/screens/${state.replace('&paid=1', '-paid')}-${width}.png`, fullPage: true });
+      await page.screenshot({
+        path: `test-results/screens/${state.replace('&paid=1', '-paid')}-${width}.png`,
+        fullPage: true,
+        // На длинном снимке закреплённая панель закрыла бы середину страницы.
+        style: 'aside { position: static !important; }',
+      });
 
       const sideways = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
