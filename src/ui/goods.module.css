@@ -231,7 +231,7 @@
   }
 
   .goods .asked {
-    width: 28%;
+    width: 26%;
     font-size: var(--text-base);
   }
 
@@ -251,15 +251,15 @@
   }
 
   .goods .quantity {
-    width: 96px;
+    width: 84px;
   }
 
   .goods .price {
-    width: 124px;
+    width: 112px;
   }
 
   .goods .sum {
-    width: 138px;
+    width: 126px;
     padding-right: 12px;
   }
 
