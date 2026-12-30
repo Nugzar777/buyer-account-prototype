@@ -1,0 +1,71 @@
+.number {
+  color: var(--color-on-hero-muted);
+  font-size: var(--text-sm);
+}
+
+.lead h1 {
+  margin-top: 6px;
+  font-size: var(--text-3xl);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.bar {
+  display: flex;
+  gap: 5px;
+  margin-top: 14px;
+}
+
+.bar i {
+  flex: 1 1 0;
+  height: 9px;
+  border: 1.5px solid var(--color-on-hero);
+  border-radius: 3px;
+  background: var(--color-on-hero);
+  transform-origin: left;
+  animation: fill 400ms both;
+}
+
+.bar i:nth-child(n + 4) {
+  animation-delay: 200ms;
+}
+
+.bar i:nth-child(n + 8) {
+  animation-delay: 400ms;
+}
+
+.bar i[data-state='open'] {
+  border-color: var(--color-now);
+  background: none;
+}
+
+.bar i[data-state='declined'] {
+  border-color: var(--color-hero-control);
+  background: none;
+}
+
+@keyframes fill {
+  from {
+    opacity: 0.2;
+    transform: scaleX(0.2);
+  }
+}
+
+.text {
+  margin-top: 14px;
+}
+
+.warning {
+  margin-top: 10px;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--color-now);
+  font-size: var(--text-sm);
+}
+
+.note {
+  margin-top: var(--space-2);
+  color: var(--color-on-hero-muted);
+  font-size: var(--text-sm);
+}

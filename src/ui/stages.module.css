@@ -1,0 +1,142 @@
+.stages {
+  display: grid;
+  gap: 6px;
+}
+
+.stages li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-content: start;
+  column-gap: var(--space-3);
+  padding: 9px 12px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--color-hero-raised);
+}
+
+.dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--color-hero-control);
+  border-radius: 50%;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.name {
+  padding-top: 3px;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.note {
+  display: none;
+  margin-top: var(--space-1);
+  color: var(--color-on-hero-muted);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.badge {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 9px;
+  border-radius: 7px;
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.stages li[aria-current] .note {
+  display: block;
+}
+
+.stages li[data-state='passed'] .dot {
+  border-color: var(--color-on-hero);
+  background: var(--color-on-hero);
+  color: var(--color-hero);
+}
+
+.stages li[data-state='ahead'] {
+  border-color: var(--color-hero-line);
+  background: none;
+  color: var(--color-on-hero-muted);
+}
+
+.stages li[data-state='current'] {
+  background: var(--color-now);
+  color: var(--color-text);
+}
+
+.stages li[data-state='current'] .note {
+  color: inherit;
+}
+
+.stages li[data-state='current'] .dot {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+
+/* Ждём ответ: плашка спокойная, чтобы главной осталась кнопка наверху. */
+.stages li[data-state='waiting'] {
+  border-color: var(--color-now);
+  background: var(--color-hero-deep);
+}
+
+.stages li[data-state='waiting'] .dot {
+  border-color: var(--color-now);
+  background: var(--color-now);
+  color: var(--color-text);
+}
+
+.stages li[data-state='waiting'] .badge {
+  background: var(--color-on-hero);
+  color: var(--color-text);
+}
+
+@media (min-width: 720px) {
+  .stages {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .stages li {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-2);
+    padding: 10px;
+  }
+
+  .name {
+    font-size: 1.0625rem;
+  }
+
+  .note {
+    display: block;
+  }
+}
+
+@media (min-width: 960px) {
+  .stages li {
+    grid-template-columns: 30px minmax(0, 1fr);
+    min-height: 122px;
+  }
+}
+
+@media (min-width: 1160px) {
+  .stages li {
+    padding: 12px 14px;
+  }
+}
+
+@media (min-width: 1360px) {
+  .name {
+    font-size: var(--text-lg);
+  }
+}

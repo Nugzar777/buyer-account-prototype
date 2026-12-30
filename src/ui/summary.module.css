@@ -1,0 +1,50 @@
+.summary {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1.5px solid var(--color-text);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+.payer {
+  order: 1;
+}
+
+.payer h2 {
+  margin-bottom: 6px;
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.payer h2 + p {
+  color: var(--color-text);
+  font-size: var(--text-base);
+}
+
+.total .sum {
+  margin: 2px 0 6px;
+  color: var(--color-text);
+  font-size: 2.375rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+
+@media (min-width: 720px) {
+  .summary {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+    gap: var(--space-8);
+  }
+
+  .payer {
+    order: 0;
+  }
+
+  .total {
+    text-align: right;
+  }
+}

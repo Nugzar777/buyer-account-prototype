@@ -1,0 +1,44 @@
+/* Показывается, когда заголовок таблицы закреплён или в строку пришёл фокус: см. .heading на странице. */
+.strip {
+  position: absolute;
+  display: flex;
+  gap: var(--space-1);
+  width: 1px;
+  height: 1px;
+  margin-left: auto;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.strip button {
+  padding: 4px 6px 3px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--color-soft);
+  font-size: var(--text-xs);
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color var(--motion-quick);
+}
+
+.strip img {
+  width: 56px;
+  height: 42px;
+}
+
+.strip button[data-open='searching'],
+.strip button[data-open='offered'] {
+  background: var(--color-now-soft);
+}
+
+.strip button[data-lit='true'] {
+  border-color: var(--color-control);
+  background: var(--color-surface);
+}
+
+@media (max-width: 1159px) {
+  .strip {
+    display: none;
+  }
+}

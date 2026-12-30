@@ -1,0 +1,290 @@
+.goods {
+  display: block;
+  line-height: 1.35;
+}
+
+.goods thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.goods tbody {
+  display: block;
+}
+
+.goods th,
+.goods td {
+  padding: 0;
+  text-align: left;
+}
+
+.goods tbody tr {
+  display: grid;
+  grid-template-columns: 64px auto minmax(0, 1fr) auto;
+  grid-template-areas: 'image asked asked asked' 'image matched matched matched' 'image quantity price sum';
+  align-items: baseline;
+  row-gap: 2px;
+  padding: 12px;
+  transition: background-color var(--motion-quick);
+}
+
+.goods tbody tr + tr:not(:nth-child(2)) {
+  border-top: 1px solid var(--color-hairline);
+}
+
+.goods tbody tr[data-lit='true'] {
+  background: var(--color-hover);
+}
+
+.goods tbody tr[data-open='searching'],
+.goods tbody tr[data-open='offered'] {
+  border-radius: var(--radius-control);
+  background: var(--color-now-soft);
+}
+
+.goods tbody tr[data-open='searching'][data-lit='true'],
+.goods tbody tr[data-open='offered'][data-lit='true'] {
+  background: var(--color-now-hover);
+}
+
+.goods .group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 20px;
+  margin: 14px 0 4px;
+  padding: 9px 12px;
+  border-radius: var(--radius-small);
+  background: var(--color-group);
+}
+
+.group th {
+  font-weight: 600;
+}
+
+.group td {
+  color: var(--color-soft);
+  font-size: var(--text-sm);
+}
+
+.number {
+  display: none;
+}
+
+.goods .image {
+  grid-area: image;
+  align-self: start;
+}
+
+.goods .asked,
+.goods .matched,
+.goods .quantity {
+  padding-left: var(--space-4);
+}
+
+.asked {
+  grid-area: asked;
+  color: var(--color-soft);
+  font-size: var(--text-sm);
+}
+
+.matched {
+  grid-area: matched;
+}
+
+.matched strong {
+  font-weight: 600;
+}
+
+.matched small {
+  display: block;
+  color: var(--color-soft);
+  font-size: 0.875rem;
+}
+
+.quantity {
+  grid-area: quantity;
+  color: var(--color-soft);
+  font-size: var(--text-sm);
+}
+
+.price {
+  grid-area: price;
+  color: var(--color-soft);
+  font-size: var(--text-sm);
+}
+
+.goods .price {
+  padding-left: 5px;
+}
+
+[data-open='searching'] .price {
+  text-align: right;
+}
+
+.sum {
+  grid-area: sum;
+  font-weight: 600;
+}
+
+.goods mark {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--color-now-mark);
+  color: inherit;
+}
+
+.goods mark[data-look='asked'] {
+  background: var(--color-group);
+}
+
+@media (min-width: 960px) {
+  .goods {
+    display: table;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+
+  .goods thead {
+    position: static;
+    display: table-header-group;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .goods tbody {
+    display: table-row-group;
+  }
+
+  .goods tbody tr,
+  .goods .group {
+    display: table-row;
+    background: none;
+  }
+
+  .goods thead th {
+    padding: 12px 10px 0;
+    color: var(--color-soft);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .goods tbody td {
+    height: 62px;
+    padding: 6px 10px;
+    transition: background-color var(--motion-quick);
+  }
+
+  .goods tbody tr:not(.group, :nth-child(2)) td {
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  .goods tbody tr[data-lit='true'] td {
+    background: var(--color-hover);
+  }
+
+  .goods tbody tr[data-open='searching'] td,
+  .goods tbody tr[data-open='offered'] td {
+    background: var(--color-now-soft);
+  }
+
+  .goods tbody tr[data-open='searching'][data-lit='true'] td,
+  .goods tbody tr[data-open='offered'][data-lit='true'] td {
+    background: var(--color-now-hover);
+  }
+
+  .goods tr[data-open] td:first-child {
+    border-radius: var(--radius-control) 0 0 var(--radius-control);
+  }
+
+  .goods tr[data-open] td:last-child {
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  }
+
+  /* Рамка цвета страницы вместо внешнего отступа: у строк таблицы его не бывает. */
+  .goods .group th,
+  .goods .group td {
+    height: auto;
+    padding: 9px 12px;
+    border-block: solid var(--color-page);
+    border-width: 14px 0 4px;
+    background: var(--color-group);
+  }
+
+  .goods .group th {
+    border-radius: 22px 0 0 12px / 22px 0 0 12px;
+    font-size: 1.0625rem;
+  }
+
+  .goods .group td {
+    border-radius: 0 22px 12px 0;
+    text-align: right;
+  }
+
+  .goods .number {
+    display: table-cell;
+    width: 50px;
+    padding-left: 12px;
+    font-size: var(--text-sm);
+  }
+
+  .goods .image {
+    width: 84px;
+  }
+
+  .goods .asked {
+    width: 32%;
+    font-size: var(--text-base);
+  }
+
+  .goods .asked,
+  .goods .matched,
+  .goods .quantity {
+    padding-left: 10px;
+  }
+
+  .goods .quantity,
+  .goods .price,
+  .goods .sum {
+    color: inherit;
+    font-size: var(--text-base);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .goods .quantity {
+    width: 96px;
+  }
+
+  .goods .price {
+    width: 124px;
+  }
+
+  .goods .sum {
+    width: 138px;
+    padding-right: 12px;
+  }
+
+  .goods [data-open='searching'] .price {
+    font-size: var(--text-sm);
+  }
+
+  .goods thead .asked,
+  .goods thead .quantity,
+  .goods thead .price,
+  .goods thead .sum {
+    color: var(--color-soft);
+    font-size: 0.875rem;
+  }
+
+  .caption,
+  .times {
+    display: none;
+  }
+}

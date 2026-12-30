@@ -1,0 +1,44 @@
+import { useEffect, useEffectEvent, useState } from 'react';
+import type { RefObject } from 'react';
+import type { MountedKit, MountOptions } from '@/scene/mount';
+
+/** Столько ждём сцену с пустым местом. Позже уже показан снимок, и товары не падают заново на глазах. */
+const STILL_AFTER_MS = 800;
+
+type Element = 'host' | 'canvas' | 'tag' | 'tip';
+type Refs = { [Name in Element]: RefObject<MountOptions[Name] | null> };
+type Options = Omit<MountOptions, Element | 'settled' | 'calm'>;
+
+/** Загружает three.js отдельно, после текста и счёта. null, пока сцены нет или если она не запустилась. */
+export function useKit(refs: Refs, options: Options): MountedKit | null {
+  const [kit, setKit] = useState<MountedKit | null>(null);
+
+  const mount = useEffectEvent(async (startedAt: number, signal: AbortSignal): Promise<MountedKit | null> => {
+    const scene = await import('@/scene/mount');
+    const [host, canvas, tag, tip] = [refs.host.current, refs.canvas.current, refs.tag.current, refs.tip.current];
+    if (signal.aborted || !host || !canvas || !tag || !tip) return null;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const settled = calm || performance.now() - startedAt > STILL_AFTER_MS;
+    return new scene.MountedKit({ ...options, host, canvas, tag, tip, calm, settled });
+  });
+
+  useEffect(() => {
+    const abort = new AbortController();
+    let mounted: MountedKit | null = null;
+    mount(performance.now(), abort.signal)
+      .then((created) => {
+        mounted = created;
+        setKit(created);
+      })
+      .catch(() => {
+        // Нет WebGL или не загрузился файл сцены: остаётся снимок того же комплекта.
+      });
+    return () => {
+      abort.abort();
+      mounted?.dispose();
+    };
+  }, []);
+
+  useEffect(() => kit?.setState(options.state), [kit, options.state]);
+  return kit;
+}

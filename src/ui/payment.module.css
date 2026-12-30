@@ -1,0 +1,57 @@
+.payment {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--space-3);
+  padding: 12px 14px;
+  border: 1px solid var(--color-hero-line);
+  border-radius: var(--radius-card);
+  background: var(--color-hero-payment);
+  color: var(--color-on-hero-muted);
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.caption,
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.label {
+  margin-left: auto;
+  color: var(--color-on-hero-unpaid);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.detail {
+  flex-basis: 100%;
+}
+
+.payment[data-state='paid'] .label {
+  color: var(--color-now);
+}
+
+/* Заказ согласован, осталось оплатить: карточка светлеет и становится следующим шагом. */
+.payment[data-state='next'] {
+  border-color: var(--color-surface);
+  background: var(--color-surface);
+  color: var(--color-soft);
+}
+
+.payment[data-state='next'] .label {
+  color: var(--color-unpaid);
+}
+
+@media (min-width: 1160px) {
+  .payment {
+    display: block;
+  }
+
+  .label {
+    margin: 5px 0 3px;
+  }
+}

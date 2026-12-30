@@ -1,0 +1,173 @@
+.wrap {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 var(--page-edge);
+}
+
+.top {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--text-sm);
+}
+
+.top .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 48px;
+}
+
+.top span:first-child {
+  font-weight: 600;
+}
+
+.top span:last-child {
+  color: var(--color-muted);
+  text-align: right;
+}
+
+.hero {
+  background: radial-gradient(
+    ellipse at 68% 55%,
+    var(--color-hero-light) 0%,
+    var(--color-hero-middle) 38%,
+    var(--color-hero) 72%
+  );
+  color: var(--color-on-hero);
+}
+
+.hero :focus-visible {
+  outline-color: var(--color-on-hero);
+}
+
+.hero .wrap {
+  display: grid;
+  gap: var(--space-4) var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'lead' 'invoice' 'progress' 'scene';
+  padding-top: 18px;
+}
+
+.hero .wrap > :nth-child(1) {
+  grid-area: lead;
+}
+
+.hero .wrap > :nth-child(2) {
+  grid-area: invoice;
+}
+
+.progress {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-area: progress;
+  gap: 10px;
+}
+
+.hero .wrap > :nth-child(4) {
+  grid-area: scene;
+  margin: 0 calc(var(--page-edge) * -1);
+}
+
+.heading {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-6);
+  padding: var(--space-6) 0 10px;
+  border-bottom: 1.5px solid var(--color-text);
+}
+
+.heading p {
+  display: none;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+
+@media (min-width: 720px) {
+  .hero .wrap {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'lead invoice' 'progress progress' 'scene scene';
+    padding-top: var(--space-5);
+  }
+
+  .hero .wrap > :nth-child(2) {
+    align-self: start;
+  }
+}
+
+@media (min-width: 960px) {
+  .hero .wrap {
+    grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto;
+    grid-template-areas: 'lead scene' 'invoice scene' 'progress progress';
+    padding-bottom: var(--space-5);
+  }
+
+  .hero .wrap > :nth-child(2) {
+    align-self: end;
+  }
+
+  .hero .wrap > :nth-child(4) {
+    margin: -20px calc(var(--page-edge) * -1) -6px -20px;
+  }
+
+  .heading {
+    min-height: 74px;
+    padding: var(--space-3) 0;
+  }
+}
+
+/* Подсказка про курсор нужна только тем, у кого он есть и рядом видна сцена. */
+@media (min-width: 960px) and (hover: hover) and (pointer: fine) {
+  .heading:not([data-pinned='true'], :focus-within) p {
+    display: block;
+  }
+}
+
+@media (min-width: 1160px) {
+  .hero .wrap {
+    grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+    column-gap: var(--space-8);
+  }
+
+  .hero .wrap > :nth-child(4) {
+    margin-left: calc(var(--space-8) * -1);
+  }
+
+  .progress {
+    grid-template-columns: minmax(0, 1fr) 264px;
+    gap: var(--space-5);
+  }
+
+  .heading {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--color-page);
+  }
+
+  .heading[data-pinned='true'] [role='toolbar'],
+  .heading [role='toolbar']:focus-within {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+
+@media (min-width: 1360px) {
+  .hero .wrap {
+    grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1680px) {
+  .hero .wrap {
+    grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
+    column-gap: 56px;
+  }
+}
