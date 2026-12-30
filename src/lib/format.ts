@@ -28,5 +28,5 @@ export function typeset(text: string): string {
   return text.replaceAll(/(?<=\d) (?=\S)|(?<=(?:^|[\s«(])(?:\p{L}{1,2}|для|без|№)) /giu, NBSP);
 }
 
-/** «2-3 рабочих дня после оплаты» → «2–3 рабочих дня после оплаты». */
-export const formatEta = (eta: string): string => eta.replace(/(\d)-(\d)/, '$1–$2');
+/** «2-3 рабочих дня» → «2–3 рабочих дня». После тире невидимый знак: строка не рвётся посреди срока. */
+export const formatEta = (eta: string): string => eta.replace(/(\d)-(\d)/, '$1–\u2060$2');

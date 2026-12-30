@@ -22,7 +22,7 @@
 .label {
   margin-left: auto;
   color: var(--color-on-hero-unpaid);
-  font-size: var(--text-lg);
+  font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.2;
 }
@@ -53,5 +53,6 @@
 
   .label {
     margin: 5px 0 3px;
+    font-size: var(--text-lg);
   }
 }
