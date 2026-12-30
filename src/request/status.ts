@@ -1,6 +1,6 @@
 import { order } from '@/data/order';
 import { REPLACEMENT } from '@/data/replacement';
-import { formatKopecks } from '@/lib/format';
+import { formatEta, formatKopecks } from '@/lib/format';
 
 export const STAGES = ['Заявка получена', 'Подбор товаров', 'Ваша проверка', 'Заказ согласован'] as const;
 
@@ -14,21 +14,30 @@ interface Status {
   stage: 1 | 2 | 3;
   lastItem: LastItem;
   title: string;
-  /** Что происходит и что дальше. Оплата меняет только эти слова, этап от неё не зависит. */
-  text: { unpaid: string; paid: string };
+  /** Что происходит и что дальше. */
+  text: string;
   warning?: string;
   /** Есть действия значит ждём ответ покупателя. Первое главное. */
   actions: readonly { label: string; next: StatusId }[];
   notes: readonly [string, string, string, string];
+  /**
+   * Что меняется, когда счёт на девять позиций оплачен. Оплата означает согласие с ними,
+   * поэтому дальше спрашиваем только об оставшемся. Этап и его подписи от оплаты не зависят.
+   */
+  whenPaid: { title?: string; text: string; actions?: Status['actions'] };
 }
 
 const invoiceTotal = formatKopecks(order.totalKopecks);
 const replacementTotal = formatKopecks(REPLACEMENT.lineTotalKopecks);
 const fullTotal = formatKopecks(order.totalKopecks + REPLACEMENT.lineTotalKopecks);
 
+const secondInvoiceEta = formatEta(REPLACEMENT.shippingEta);
+
 const RECEIVED = 'Список из 10 позиций у нас';
+const CONSENT_LEFT = 'Осталось ваше согласие';
 const AFTER_CONSENT = 'После вашего согласия';
 const FIXED = 'Состав и цены больше не меняются';
+const CHANGE_ANSWER = { label: 'Изменить ответ по тройнику', next: 'offer' } as const;
 
 /** Этапы, заголовки, действия и переходы. Подписи отдельных частей страницы лежат рядом с этими частями. */
 export const STATUSES: Record<StatusId, Status> = {
@@ -36,9 +45,9 @@ export const STATUSES: Record<StatusId, Status> = {
     stage: 1,
     lastItem: 'searching',
     title: 'Подобрали 9 из 10 позиций',
-    text: {
-      unpaid: 'Ищем последнюю: тройник DN160/110, 45°. Отвечать не нужно, а счёт на 9 позиций можно оплатить, не дожидаясь её.',
-      paid: 'Ищем последнюю: тройник DN160/110, 45°. Отвечать не нужно. Остальные 9 оплачены, готовим их к отгрузке.',
+    text: 'Ищем последнюю: тройник DN160/110, 45°. Отвечать не нужно. Счёт на 9 позиций можно оплатить уже сейчас, десятая увеличит итог и придёт отдельным счётом.',
+    whenPaid: {
+      text: 'Ищем последнюю: тройник DN160/110, 45°. Отвечать не нужно. Остальные 9 оплачены, готовим их к отгрузке.',
     },
     actions: [],
     notes: [RECEIVED, 'Нашли 9, ищем последнюю', 'Вы проверите предложение', AFTER_CONSENT],
@@ -47,9 +56,9 @@ export const STATUSES: Record<StatusId, Status> = {
     stage: 1,
     lastItem: 'offered',
     title: 'Нужен ваш ответ по одной позиции',
-    text: {
-      unpaid: `Точного тройника DN160/110 с углом 45° нет. Есть похожий, с углом 87°: 4 шт. за ${replacementTotal}.`,
-      paid: `Точного тройника DN160/110 с углом 45° нет. Есть похожий, с углом 87°: 4 шт. за ${replacementTotal}. Остальные 9 уже готовим к отгрузке.`,
+    text: `Точного тройника DN160/110 с углом 45° нет. Есть похожий, с углом 87°: 4 шт. за ${replacementTotal}, отгрузка через ${secondInvoiceEta}.`,
+    whenPaid: {
+      text: `Остальные 9 оплачены, готовим их к отгрузке. Точного тройника DN160/110 с углом 45° нет. Есть похожий, с углом 87°: 4 шт. за ${replacementTotal}, отгрузка через ${secondInvoiceEta}.`,
     },
     warning: 'Сначала проверьте, подойдёт ли угол 87° в вашем проекте: по заявке мы этого не видим.',
     actions: [
@@ -62,37 +71,35 @@ export const STATUSES: Record<StatusId, Status> = {
     stage: 2,
     lastItem: 'accepted',
     title: 'Предложение готово, проверьте',
-    text: {
-      unpaid: `Вы приняли замену, у всех 10 позиций есть цена. Итого ${fullTotal}: счёт на ${invoiceTotal} и ещё ${replacementTotal} за тройник отдельным счётом.`,
-      paid: `Вы приняли замену, у всех 10 позиций есть цена. Счёт на 9 позиций оплачен, готовим их к отгрузке. За тройник пришлём отдельный счёт на ${replacementTotal}.`,
+    text: `Вы приняли замену, у всех 10 позиций есть цена. Итого ${fullTotal}: счёт на ${invoiceTotal} и ещё ${replacementTotal} за тройник отдельным счётом.`,
+    actions: [{ label: 'Согласовать заказ', next: 'agreed' }, CHANGE_ANSWER],
+    notes: [RECEIVED, 'Есть цены на все 10 позиций', CONSENT_LEFT, AFTER_CONSENT],
+    whenPaid: {
+      title: 'Осталось согласовать тройник',
+      text: `Счёт на 9 позиций оплачен, готовим их к отгрузке. После согласия пришлём счёт на ${replacementTotal} за тройник с углом 87°.`,
+      actions: [{ label: 'Согласовать тройник', next: 'agreed' }, CHANGE_ANSWER],
     },
-    actions: [
-      { label: 'Согласовать заказ', next: 'agreed' },
-      { label: 'Изменить ответ по тройнику', next: 'offer' },
-    ],
-    notes: [RECEIVED, 'Есть цены на все 10 позиций', 'Согласуйте 10 позиций', AFTER_CONSENT],
   },
   'review-9': {
     stage: 2,
     lastItem: 'declined',
     title: 'Проверьте заказ на 9 позиций',
-    text: {
-      unpaid: 'Тройник DN160/110 не поставим: точного нет, от замены вы отказались. Сумма счёта прежняя, состав и сроки в таблице ниже.',
-      paid: 'Тройник DN160/110 не поставим: точного нет, от замены вы отказались. Остальные 9 оплачены, готовим их к отгрузке.',
+    text: 'Тройник DN160/110 не поставим: точного нет, от замены вы отказались. Сумма счёта прежняя, состав и сроки в таблице ниже.',
+    actions: [{ label: 'Согласовать 9 позиций', next: 'agreed-9' }, CHANGE_ANSWER],
+    notes: [RECEIVED, 'Нашли 9, одна исключена', CONSENT_LEFT, AFTER_CONSENT],
+    whenPaid: {
+      title: 'Осталось подтвердить заказ без тройника',
+      text: 'Счёт на 9 позиций оплачен, готовим их к отгрузке. Подтвердите, что тройник DN160/110 не нужен, и доплачивать не придётся.',
+      actions: [{ label: 'Подтвердить без тройника', next: 'agreed-9' }, CHANGE_ANSWER],
     },
-    actions: [
-      { label: 'Согласовать 9 позиций', next: 'agreed-9' },
-      { label: 'Изменить ответ по тройнику', next: 'offer' },
-    ],
-    notes: [RECEIVED, 'Нашли 9, одна исключена', 'Согласуйте 9 позиций', AFTER_CONSENT],
   },
   agreed: {
     stage: 3,
     lastItem: 'accepted',
     title: 'Заказ согласован',
-    text: {
-      unpaid: `Дальше оплатите счёт на ${invoiceTotal}: срок отгрузки считаем со дня оплаты. Счёт за тройник на ${replacementTotal} готовим отдельно.`,
-      paid: `Счёт на 9 позиций оплачен, готовим их к отгрузке. Счёт за тройник на ${replacementTotal} готовим отдельно.`,
+    text: `Дальше оплатите счёт на ${invoiceTotal}: срок отгрузки считаем со дня оплаты. Счёт за тройник на ${replacementTotal} готовим отдельно.`,
+    whenPaid: {
+      text: `Счёт на 9 позиций оплачен, готовим их к отгрузке. Счёт за тройник на ${replacementTotal} готовим отдельно.`,
     },
     actions: [],
     notes: [RECEIVED, 'Есть цены на все 10 позиций', 'Вы согласовали 10 позиций', FIXED],
@@ -101,10 +108,8 @@ export const STATUSES: Record<StatusId, Status> = {
     stage: 3,
     lastItem: 'declined',
     title: 'Заказ согласован',
-    text: {
-      unpaid: `Дальше оплатите счёт на ${invoiceTotal}: срок отгрузки считаем со дня оплаты.`,
-      paid: 'Счёт оплачен, готовим все 9 позиций к отгрузке. Сроки в таблице.',
-    },
+    text: `Дальше оплатите счёт на ${invoiceTotal}: срок отгрузки считаем со дня оплаты.`,
+    whenPaid: { text: 'Счёт оплачен, готовим все 9 позиций к отгрузке. Сроки в таблице.' },
     actions: [],
     notes: [RECEIVED, 'Нашли 9, одна исключена', 'Вы согласовали 9 позиций', FIXED],
   },

@@ -22,11 +22,11 @@ export function DemoBar({ demo, canReplay, onChange, onReplay }: Props) {
   const selected = demo.status === 'agreed-9' ? 'agreed' : demo.status;
   const choose = (value: string): void => {
     const option = OPTIONS.find(({ id }) => id === value);
-    if (option) onChange({ ...demo, status: option.id });
+    if (option && option.id !== selected) onChange({ ...demo, status: option.id });
   };
   return (
     <aside className={css['bar']} aria-label="Панель проверяющего">
-      <b>Для проверяющего</b>
+      <b>Панель проверяющего</b>
       <fieldset className={css['states']} aria-label="Состояние заявки">
         {OPTIONS.map(({ id, label }) => (
           <button key={id} type="button" aria-pressed={id === selected} onClick={() => choose(id)}>
@@ -48,7 +48,7 @@ export function DemoBar({ demo, canReplay, onChange, onReplay }: Props) {
       <button type="button" className={css['replay']} disabled={!canReplay} onClick={onReplay}>
         Собрать ещё раз
       </button>
-      <p>Кроме «Подбор, 9 из 10» всё смоделировано</p>
+      <p>Смоделировано всё, кроме первого</p>
     </aside>
   );
 }

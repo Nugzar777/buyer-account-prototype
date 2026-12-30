@@ -24,7 +24,7 @@ export function InvoiceCard({ lastItem }: { lastItem: LastItem }) {
         <Icon name="download" />
         Скачать счёт, PDF
       </a>
-      <p className={css['training']}>{typeset('Счёт учебный, по-настоящему платить по нему не нужно.')}</p>
+      <p className={css['terms']}>{typeset('Оплата счёта означает согласие с его 9 позициями. Счёт учебный, по-настоящему платить не нужно.')}</p>
     </section>
   );
 }

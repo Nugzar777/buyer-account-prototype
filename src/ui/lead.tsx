@@ -16,7 +16,8 @@ interface Props {
 /** Главное для покупателя: что с заявкой, что от него нужно и что дальше. */
 export function Lead({ status, paid, onAnswer }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
-  const { title, text, warning, actions, lastItem } = STATUSES[status];
+  const current = STATUSES[status];
+  const { title, text, warning, actions, lastItem } = paid ? { ...current, ...current.whenPaid } : current;
   const showsReplacement = lastItem === 'offered' || lastItem === 'accepted';
   return (
     <div className={css['lead']}>
@@ -25,7 +26,7 @@ export function Lead({ status, paid, onAnswer }: Props) {
         {typeset(title)}
       </h1>
       <ReadyBar lastItem={lastItem} />
-      <p className={css['text']}>{typeset(paid ? text.paid : text.unpaid)}</p>
+      <p className={css['text']}>{typeset(text)}</p>
       {warning && <p className={css['warning']}>{typeset(warning)}</p>}
       {showsReplacement && <p className={css['note']}>{typeset(REPLACEMENT_NOTE)}</p>}
       {actions.length > 0 && (

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { isPriced } from '@/data/order';
 import type { OrderItem, PricedItem } from '@/data/order';
 import { REPLACEMENT } from '@/data/replacement';
-import { formatKopecks, typeset } from '@/lib/format';
+import { formatEta, formatKopecks, typeset } from '@/lib/format';
 import { STATUSES } from '@/request/status';
 import type { StatusId } from '@/request/status';
 import { Answers } from './answers';
@@ -42,6 +42,7 @@ export function GoodsRow({ item, status, highlighted, onHighlight, onAnswer }: R
         <td className={css['matched']}>
           <span className={css['caption']}>Подобрали: </span>
           <strong>{typeset(item.supplierName)}</strong>
+          <Eta eta={item.shippingEta} />
         </td>
       ) : (
         <OpenMatch status={status} onAnswer={onAnswer} />
@@ -65,10 +66,15 @@ export function GoodsRow({ item, status, highlighted, onHighlight, onAnswer }: R
 }
 
 /** Цена строки. null, когда её нет: ни нуля, ни прочерка на месте числа не показываем. */
-function priceOf(item: OrderItem, status: StatusId): Pick<PricedItem, 'unitPriceKopecks' | 'lineTotalKopecks'> | null {
+function priceOf(item: OrderItem, status: StatusId): Pick<PricedItem, 'unitPriceKopecks' | 'lineTotalKopecks' | 'shippingEta'> | null {
   if (isPriced(item)) return item;
   const { lastItem } = STATUSES[status];
   return lastItem === 'offered' || lastItem === 'accepted' ? REPLACEMENT : null;
+}
+
+/** Срок в самой строке. В таблице он виден в заголовке группы, поэтому там нужен только у предложенной замены. */
+function Eta({ eta }: { eta: string }) {
+  return <small className={css['eta']}>{typeset(`Отгрузка через ${formatEta(eta)}`)}</small>;
 }
 
 /** Угол у запроса и у замены выделены: это всё, чем они отличаются. Мятный, только пока ждём ответ. */
@@ -103,6 +109,7 @@ function OpenMatch({ status, onAnswer }: Pick<RowProps, 'status' | 'onAnswer'>) 
       {(lastItem === 'offered' || lastItem === 'accepted') && <span className={css['caption']}>Замена: </span>}
       <strong>{name}</strong>
       <small>{note}</small>
+      {(lastItem === 'offered' || lastItem === 'accepted') && <Eta eta={REPLACEMENT.shippingEta} />}
       {lastItem === 'offered' && (
         <Answers
           actions={actions}

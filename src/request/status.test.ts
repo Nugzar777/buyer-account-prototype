@@ -54,6 +54,15 @@ test('оплата: до согласования счёт можно оплат
   expect(ids.filter((id) => paymentView(id, true).isNextStep)).toEqual([]);
 });
 
+test('после оплаты девяти позиций их больше не просят согласовать', () => {
+  const asked = ids.flatMap((id) => STATUSES[id].whenPaid.actions ?? STATUSES[id].actions).map(({ label }) => label);
+  expect(asked.filter((label) => /заказ$|9 позиций/.test(label))).toEqual([]);
+  for (const id of ids) {
+    const { actions, whenPaid } = STATUSES[id];
+    expect((whenPaid.actions ?? actions).map(({ next }) => next)).toEqual(actions.map(({ next }) => next));
+  }
+});
+
 test('состояние демо читается из адреса и пишется обратно', () => {
   for (const status of ids) expect(readDemoState(toSearch({ status, paid: true }))).toEqual({ status, paid: true });
   expect(readDemoState('?state=toString&paid=yes')).toEqual({ status: 'matching', paid: false });

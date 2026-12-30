@@ -52,6 +52,15 @@ test('оплата меняет только свой блок, этап ост�
   await expect(page.getByRole('checkbox', { name: 'Счёт оплачен' })).toBeChecked();
 });
 
+test('девять оплачены: спрашиваем только про тройник, повторное нажатие на выбранное состояние ничего не меняет', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./?state=review-9&paid=1');
+  await expect(page.getByRole('button', { name: /Согласовать 9/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Подтвердить без тройника' }).click();
+  await page.getByRole('button', { name: 'Согласовано' }).click();
+  await expect(page).toHaveURL(/state=agreed-9&paid=1$/);
+});
+
 test('счёт скачивается и это PDF', async ({ page }) => {
   await page.goto('./');
   const [download] = await Promise.all([
